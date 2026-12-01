@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from datetime import date
 from database import create_return as db_create_return
 from database import get_returns
+from database import get_return_by_id
 router = APIRouter()
 
 
@@ -64,3 +65,20 @@ def get_all_returns():
         }
         for request in requests
     ]
+
+
+@router.get("/returns/{id}")
+def get_returns(id:int):
+    request = get_return_by_id(id)
+    if request is None:
+        return {"error": "Return request not found"}
+    return {
+        "id": request.id,
+        "order_id": request.order_id,
+        "product_code": request.product_code,
+        "request_type": request.request_type,
+        "reason": request.reason,
+        "purchase_date": request.purchase_date,
+        "status": request.status,
+        "created_at": request.created_at
+    }
