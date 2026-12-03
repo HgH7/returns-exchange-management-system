@@ -5,9 +5,8 @@ from unittest.mock import patch
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-import database
-import policies
-from models import Base
+from src import database, policies
+from src.models import Base
 
 
 class TestEligibility(unittest.TestCase):
@@ -199,6 +198,35 @@ class TestDatabaseValidation(unittest.TestCase):
             database.get_return_by_id(request.id).status,
             "Pending",
         )
+
+    def test_status_progression_can_continue_after_return_window(self):
+        database.update_policy(30)
+        request = self.create_request(date(2026, 11, 2))
+
+        approved = policies.update_status_if_allowed(
+            request.id,
+            "Approved",
+            date(2026, 12, 2),
+        )
+        self.assertEqual(approved.status, "Approved")
+
+        collected = policies.update_status_if_allowed(
+            request.id,
+            "Collected",
+            date(2026, 12, 3),
+        )
+        self.assertEqual(collected.status, "Collected")
+
+    def test_expired_request_can_be_rejected(self):
+        database.update_policy(30)
+        request = self.create_request(date(2026, 10, 1))
+
+        rejected = policies.update_status_if_allowed(
+            request.id,
+            "Rejected",
+            date(2026, 12, 2),
+        )
+        self.assertEqual(rejected.status, "Rejected")
 
 
 if __name__ == "__main__":

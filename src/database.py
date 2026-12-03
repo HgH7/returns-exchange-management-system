@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from models import Base, ReturnRequest, ReturnPolicy
+from src.models import Base, ReturnRequest, ReturnPolicy
 
 
 # Database connection

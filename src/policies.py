@@ -1,7 +1,7 @@
 
 from datetime import date, datetime
 
-import database
+from src import database
 
 
 # These are the only status changes allowed in the system.
@@ -105,26 +105,23 @@ def update_status_if_allowed(request_id, next_status, today=None):
     if request is None:
         return None
 
-    # Get the return policy before checking eligibility.
-    policy = database.get_policy()
-    if policy is None:
-        return None
-
-    # Check whether the purchase is still within the return period.
-    eligible = calculate_return_eligibility(
-        request.purchase_date,
-        policy.return_window_days,
-        today,
-    )
-
-    if not eligible:
-        return None
-
-    # Make sure the requested status change is allowed.
     if not is_status_transition_allowed(request.status, next_status):
         return None
 
-    # Update the status in the database.
     normalized_status = _normalize_status(next_status)
+
+    if normalized_status == "Approved":
+        policy = database.get_policy()
+        if policy is None:
+            return None
+
+        eligible = calculate_return_eligibility(
+            request.purchase_date,
+            policy.return_window_days,
+            today,
+        )
+        if not eligible:
+            return None
+
     return database.update_return_status(request_id, normalized_status)
 

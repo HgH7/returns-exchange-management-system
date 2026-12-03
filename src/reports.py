@@ -1,7 +1,7 @@
 """Statistics and reporting for existing return/exchange requests."""
 
 from collections import Counter
-from database import get_returns
+from src.database import get_returns
 
 
 def generate_report():

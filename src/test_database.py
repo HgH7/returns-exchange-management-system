@@ -6,8 +6,8 @@ from unittest.mock import patch
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-import database
-from models import Base
+from src import database
+from src.models import Base
 
 
 class TestDatabase(unittest.TestCase):

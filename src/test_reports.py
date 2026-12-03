@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from reports import generate_report
+from src.reports import generate_report
 
 
 class TestReports(unittest.TestCase):
@@ -20,7 +20,7 @@ class TestReports(unittest.TestCase):
             SimpleNamespace(request_type="Exchange", status="Resolved", reason="Wrong product"),
         ]
 
-    @patch("reports.get_returns")
+    @patch("src.reports.get_returns")
     def test_generate_report_counts_all_statistics(self, mock_get_returns):
         mock_get_returns.return_value = self.sample_requests
         result = generate_report()
@@ -36,7 +36,7 @@ class TestReports(unittest.TestCase):
         })
         mock_get_returns.assert_called_once_with()
 
-    @patch("reports.get_returns")
+    @patch("src.reports.get_returns")
     def test_empty_database(self, mock_get_returns):
         mock_get_returns.return_value = []
         result = generate_report()
@@ -51,7 +51,7 @@ class TestReports(unittest.TestCase):
             "top_reason": None,
         })
 
-    @patch("reports.get_returns")
+    @patch("src.reports.get_returns")
     def test_no_return_requests(self, mock_get_returns):
         mock_get_returns.return_value = [
             SimpleNamespace(request_type="Exchange", status="Pending", reason="Wrong product"),
